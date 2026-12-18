@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PaperAudit</title>
+  <link rel="stylesheet" href="review.css">
+  <script src="theme.js"></script>
+  <script defer data-manual src="prism.min.js"></script>
+  <script defer src="review.js"></script>
+</head>
+<body>
+  <header>
+    <div class="brand"><svg class="logo" viewBox="0 0 48 48" width="40" height="40" aria-hidden="true"><defs><mask id="stamp-ink" maskUnits="userSpaceOnUse" x="0" y="0" width="48" height="48"><rect width="48" height="48" fill="#fff"/><g fill="#000"><circle cx="4.1" cy="18" r=".55"/><circle cx="5" cy="26" r=".35"/><circle cx="43.8" cy="16" r=".45"/><circle cx="43.4" cy="29" r=".6"/><circle cx="16" cy="10.6" r=".45"/><circle cx="32.5" cy="37.5" r=".5"/><circle cx="11" cy="36.2" r=".35"/><circle cx="37.8" cy="11.2" r=".35"/><circle cx="12" cy="16" r=".28"/><circle cx="35.6" cy="32" r=".3"/><circle cx="15.5" cy="27" r=".3"/><circle cx="31.8" cy="22" r=".28"/><path d="M17 11.05h1.4v.45h-1.4zM28.6 36.95h1.7v.35h-1.7z"/></g></mask></defs><g transform="rotate(-7 24 24)" mask="url(#stamp-ink)" fill="none" stroke="currentColor"><rect x="4" y="10" width="40" height="28" rx="3" stroke-width="2.2"/><rect x="7.3" y="13.3" width="33.4" height="21.4" rx="1.3" stroke-width=".85"/></g><g transform="rotate(-7 24 24)" mask="url(#stamp-ink)" fill="currentColor" text-anchor="middle" font-family="'Helvetica Neue',Helvetica,Arial,sans-serif" font-weight="800"><text x="24" y="21.2" font-size="5.6" letter-spacing="1.15">PAPER</text><text x="24" y="30.7" font-size="8.8" letter-spacing=".4">AUDIT</text></g></svg>PaperAudit</div>
+    <div class="identity"><strong id="paperTitle">Loading audit…</strong><small id="origin"></small></div>
+    <nav aria-label="Workspace"><button id="findingsTab" aria-pressed="true">Findings</button><button id="reportTab" aria-pressed="false">Report</button></nav>
+    <div class="progress"><strong id="total"></strong><progress id="bar" value="0" max="1"></progress></div>
+    <button id="theme" aria-pressed="false" aria-label="Dark mode" title="Dark mode"><svg id="moon" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M16.5 12.3A7 7 0 0 1 7.7 3.5a7 7 0 1 0 8.8 8.8Z"/></svg><svg id="sun" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" hidden><circle cx="10" cy="10" r="3.6"/><path d="M10 1.5v2M10 16.5v2M1.5 10h2M16.5 10h2M4 4l1.4 1.4M14.6 14.6 16 16M4 16l1.4-1.4M14.6 5.4 16 4"/></svg></button>
+    <button class="primary" id="export"><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M10 2v11m-5-5 5 5 5-5M3 13v4h14v-4"/></svg>Export referee report</button>
+  </header>
+  <div role="alert" id="error" hidden></div>
+  <main id="workspace" class="split">
+    <aside id="findingsPanel">
+      <div class="railHead"><h2>Findings <span id="count"></span></h2><div class="railControls"><select id="filter" aria-label="Filter findings"><option value="all">All</option><option value="pending">Pending</option><option value="confirmed">Confirmed</option><option value="rejected">Rejected</option><option value="inconclusive">Inconclusive</option></select><select id="sort" aria-label="Sort findings" aria-controls="list"><option value="audit">Audit order</option><option value="severity">Severity</option><option value="confidence">Confidence</option></select></div></div>
+      <div class="search"><input type="search" id="search" placeholder="Search findings…" aria-label="Search findings" aria-controls="list" autocomplete="off" spellcheck="false"></div>
+      <div id="list"></div>
+      <footer><kbd>J</kbd><kbd>K</kbd> Move <kbd>/</kbd> Search <span></span><span id="saved" role="status">Local review</span></footer>
+    </aside>
+    <div class="divider" role="separator" tabindex="0" aria-label="Findings width" aria-controls="findingsPanel" aria-orientation="vertical"></div>
+    <section id="detail" class="split" hidden>
+      <div class="evidence split" id="evidence">
+        <section class="source" id="source">
+          <div class="toolbar"><span class="label">Source</span><strong id="filename"></strong><button id="toggleQuote">Quote</button></div>
+          <pre id="code" tabindex="0" aria-label="Source evidence"></pre>
+          <div id="sourceStatus"></div>
+        </section>
+        <div class="divider" role="separator" tabindex="0" aria-label="Source width" aria-controls="source" aria-orientation="vertical"></div>
+        <section class="paper">
+          <div class="toolbar"><span class="label">Paper</span><strong id="ref"></strong><button id="highlight" aria-pressed="true" hidden>Highlight</button><a target="_blank" rel="noopener" id="pdf">Open PDF ↗</a></div>
+          <div id="paperView" tabindex="0" aria-label="Paper preview"></div>
+          <div class="pageTools"><span id="match"></span><button id="prev" aria-label="Previous page">‹</button><input type="number" min="1" id="page" aria-label="PDF page"><span id="pages"></span><button id="next" aria-label="Next page">›</button><button id="zoom" aria-label="Toggle page zoom">Zoom</button></div>
+        </section>
+      </div>
+      <div class="divider" role="separator" tabindex="0" aria-label="Evidence height" aria-controls="evidence" aria-orientation="horizontal"></div>
+      <section class="assessment split">
+        <div class="analysis" id="analysis">
+          <div id="kind"></div><h1 id="title"></h1>
+          <div class="columns"><section><h3 id="claimLabel">In the code</h3><p id="claim"></p></section><section><h3>Why it matters</h3><p id="concern"></p></section></div>
+          <h3>Suggested resolution</h3><p id="resolution"></p>
+          <section id="verification"><h3>Independent verifier</h3><p id="verdict"></p></section>
+          <p id="support"></p><div id="links"></div>
+        </div>
+        <div class="divider" role="separator" tabindex="0" aria-label="Analysis width" aria-controls="analysis" aria-orientation="vertical"></div>
+        <div class="decision">
+          <div class="badges"><span id="severity"></span><span id="confidence"></span></div>
+          <div id="choices">
+            <button data-choice="confirmed">Confirm <kbd>C</kbd></button>
+            <button data-choice="rejected">Reject <kbd>X</kbd></button>
+            <button data-choice="inconclusive">Inconclusive <kbd>I</kbd></button>
+          </div>
+          <label for="notes">Reviewer notes</label><textarea id="notes" placeholder="Add evidence or a question…" maxlength="20000"></textarea>
+        </div>
+      </section>
+    </section>
+    <div id="empty" hidden></div>
+  </main>
+  <section id="report" hidden>
+    <div class="reportHead"><nav aria-label="Report type"><button id="refereeTab" aria-pressed="true">Referee report</button><button id="auditTab" aria-pressed="false">Original audit</button></nav></div>
+    <article id="summary"></article><pre id="audit" hidden></pre>
+  </section>
+</body>
+</html>
